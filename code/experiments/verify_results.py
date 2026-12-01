@@ -24,8 +24,8 @@ def main():
     ap.add_argument("--tol-absrel", type=float, default=5e-3)
     ap.add_argument("--tol-delta1", type=float, default=1e-2)
     ap.add_argument("--tol-rmse", type=float, default=2e-2)
-    ap.add_argument("--exact-tol", type=float, default=1e-6,
-                    help="tolerance for learned-free rows (proved bit-exact)")
+    ap.add_argument("--exact-tol", type=float, default=5e-5,
+                    help="tolerance for learned-free rows across SciPy/NumPy versions")
     ap.add_argument("--strict", action="store_true",
                     help="fail learned rows when the da-v2 stand-in is in use")
     ap.add_argument("--from-preds", action="store_true",

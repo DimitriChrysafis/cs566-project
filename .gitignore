@@ -5,6 +5,11 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.nav
+*.snm
+*.toc
+presentation/MASTER_PREP.md
+presentation/dimitri_cue_sheet.md
 __pycache__/
 *.pyc
 data/*

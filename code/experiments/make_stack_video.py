@@ -23,7 +23,7 @@ from depthbench.viz import conf_rgb, depth_rgb
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "webpage" / "assets"
-FFMPEG = "/opt/homebrew/bin/ffmpeg"
+FFMPEG = shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
 
 SCENE, W, H = "corridor", 480, 320
 ZFS = np.geomspace(0.9, 7.0, 10)

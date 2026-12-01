@@ -21,11 +21,11 @@ nyu-depth v2 test set (654 images, eigen crop), `results/nyu_models.csv`:
 | method | absrel | rmse | delta1 |
 |---|---|---|---|
 | da-v2 small (scale+shift) | 0.062 | 0.297 | 0.956 |
-| da-v2 small (robust irls) | 0.058 | 0.292 | 0.958 |
+| da-v2 small (robust irls) | 0.057 | 0.292 | 0.958 |
 | da-v2 small (median scale) | 0.494 | 2.349 | 0.393 |
 | da-v2 base (scale+shift) | 0.057 | 0.283 | 0.959 |
 | da-v2 large (scale+shift) | 0.055 | 0.277 | 0.961 |
-| da-v2 metric indoor (unaligned) | 0.218 | 0.650 | 0.670 |
+| da-v2 metric indoor (unaligned) | 0.218 | 0.651 | 0.670 |
 | da-v2 metric indoor (aligned) | 0.077 | 0.353 | 0.936 |
 
 held-out synthetic scenes (corridor, objects, slanted, shelves),
@@ -33,8 +33,10 @@ held-out synthetic scenes (corridor, objects, slanted, shelves),
 
 | method | absrel | rmse | delta1 |
 |---|---|---|---|
-| dff raw | 0.233 | 1.552 | 0.732 |
+| constant depth | 0.451 | 2.310 | 0.179 |
+| dff raw | 0.232 | 1.562 | 0.737 |
 | dff + all-focus smooth | 0.221 | 1.510 | 0.702 |
+| da-v2 metric indoor (unaligned) | 0.449 | 2.471 | 0.166 |
 | aligned da-v2 | 0.271 | 1.524 | 0.548 |
 | da-v2 + scale fit | 0.308 | 1.614 | 0.459 |
 | refined (ours) | 0.259 | 1.483 | 0.575 |
@@ -42,7 +44,7 @@ held-out synthetic scenes (corridor, objects, slanted, shelves),
 
 ## demo
 
-    bash run_demo.sh          # renders one synthetic stack, runs the full pipeline
+    bash run_demo.sh          # offline synthetic smoke test; uses a gt-derived stand-in if da-v2 is unavailable
 
 ## setup
 
@@ -55,6 +57,7 @@ experiments, in order:
     python code/experiments/run_dav2_nyu.py        # da-v2 small baseline on nyu test split
     python code/experiments/run_nyu_models.py      # da-v2 s/b/l + metric indoor on nyu
     python code/experiments/run_refine.py          # scale fit + refinement, tune/eval split
+    python code/experiments/verify_results.py --from-preds  # verify committed refine_synth.csv
     python code/experiments/run_ablation.py --ablation stacksize   # also conf, lam, mu
     python code/experiments/run_dff_ddff.py        # dff on ddff real stacks (qualitative)
     python code/experiments/run_refine_ddff.py     # full pipeline on ddff stacks
@@ -82,7 +85,7 @@ two tuning scenes.
 
 - proposal: `proposal/project_proposal.pdf`
 - midterm report: `report/midterm_report.pdf`
-- final report: `report/` after submission, also posted on the site
+- presentation: `presentation/slides.pdf`
 
 ## datasets
 
