@@ -16,6 +16,7 @@
 <a href="assets/proposal.pdf">proposal.pdf</a>
 <a href="assets/midterm.pdf">midterm.pdf</a>
 <a href="assets/presentation.pdf">presentation.pdf</a>
+<a href="assets/final_presentation.mp4">final video</a>
 <a href="https://github.com/DimitriChrysafis/cs566-project">code</a>
 </nav>
 </header>
@@ -23,7 +24,7 @@
 <main>
 
 <h2>Abstract</h2>
-<p>Monocular depth estimation assigns a depth to each pixel of a single RGB image, but a single image does not determine absolute scale. This project benchmarks Depth Anything V2, a pretrained relative-depth model, against a classical depth-from-focus baseline that measures local sharpness across a focal stack. We then use confident focus measurements to fit an affine scale correction and a regularized local refinement, recovering metric depth where the stack supports it. Evaluation is on the NYU-Depth v2 test set, rendered synthetic scenes, and the DDFF 12-Scene dataset, reporting AbsRel, RMSE, and &delta;<sub>1</sub>.</p>
+<p>Monocular depth estimation assigns a depth to each pixel of a single RGB image, but a single image does not determine absolute scale. This project benchmarks Depth Anything V2, a pretrained relative-depth model, against a classical depth-from-focus baseline that measures local sharpness across a focal stack. We then use confident focus measurements to fit an affine scale correction and a regularized local refinement, recovering metric depth where the stack supports it. Quantitative evaluation is on the NYU-Depth v2 test set and rendered synthetic scenes, reporting AbsRel, RMSE, and &delta;<sub>1</sub>; DDFF 12-Scene is qualitative because the public test split has no ground truth.</p>
 
 <figure class="teaser">
 <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline: reference image feeds Depth Anything V2; focal stack feeds a focus estimate with confidence; both feed scale fitting and depth refinement">
@@ -55,10 +56,10 @@
 <figcaption>Fig. 1. Proposed combination of learned relative depth and focus measurements.</figcaption>
 </figure>
 
-<p>In short: DA-V2 Large aligns to &delta;<sub>1</sub> = 0.961 on NYU-Depth v2 (Table 1), and on the held-out synthetic scenes the combined system reaches AbsRel 0.206 against 0.232 for the focus baseline alone, falling back to the focus estimate whenever scale calibration is rejected (Table 2).</p>
+<p>In short: DA-V2 Large aligns to &delta;<sub>1</sub> = 0.961 on NYU-Depth v2 (Table 1), and on the held-out synthetic scenes the combined system reaches AbsRel 0.206 against 0.232 for raw focus and 0.221 for smoothed focus, falling back to the focus estimate whenever scale calibration is rejected (Table 2).</p>
 
 <h2>Motivation</h2>
-<p>A single RGB image does not determine metric scale: a small nearby object and a large distant one can produce identical projections, so appearance fixes depth only up to an unknown scale and shift. Benchmark numbers like those in Table 1 hide this, because every prediction is aligned to ground truth before scoring; a deployed system does not get that alignment.</p>
+<p>A single RGB image does not determine metric scale: a small nearby object and a large distant one can produce identical projections, so appearance fixes depth only up to an unknown scale and shift. Most benchmark numbers in Table 1 use ground-truth alignment to isolate shape quality; a deployed system does not get that alignment. The unaligned metric-checkpoint row shows why this matters.</p>
 <p>A focal stack is one way to break the ambiguity. Under a thin-lens model, the blur at a pixel grows as the scene depth moves away from the focus distance (Fig. 2). The focus settings are known in meters, so the frame where a patch comes out sharpest is an absolute depth measurement rather than a relative one. The catch is that the measurement only exists where the surface has enough texture to blur, which is why we combine it with a learned prediction instead of using it on its own.</p>
 
 <figure>
@@ -270,6 +271,7 @@
 <li>Project proposal: <a href="assets/proposal.pdf">project_proposal.pdf</a> (also under proposal/ in the repository).</li>
 <li>Midterm report: <a href="assets/midterm.pdf">midterm.pdf</a>; due October 29, posted here after submission.</li>
 <li>Presentation slides: <a href="assets/presentation.pdf">presentation.pdf</a>.</li>
+<li>Final presentation video: <a href="assets/final_presentation.mp4">final_presentation.mp4</a> (4:21).</li>
 </ul>
 
 <h2>Code</h2>
@@ -280,7 +282,7 @@
 python code/experiments/fetch_data.py    # downloads the datasets into data/
 python code/experiments/run_synth.py     # synthetic stacks, raw vs smoothed DFF
 python code/experiments/run_refine.py    # Table 2: scale fit + refinement, tune/eval split</pre>
-<p><code>run_demo.sh</code> at the repository root runs the same pipeline end to end on one synthetic scene. The CSVs behind every table are mirrored under <code>assets/data/</code>, for example <a href="assets/data/refine_synth.csv">refine_synth.csv</a>.</p>
+<p><code>run_demo.sh</code> at the repository root is an offline synthetic smoke test. When DA-V2 is unavailable offline it uses a ground-truth-derived stand-in prior, so it validates the pipeline mechanics rather than demonstrating real DA-V2 inference. The CSVs behind every table are mirrored under <code>assets/data/</code>, for example <a href="assets/data/refine_synth.csv">refine_synth.csv</a>.</p>
 
 <h2>References</h2>
 <ul>
