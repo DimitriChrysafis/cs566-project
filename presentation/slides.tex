@@ -1,0 +1,303 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{Dimitri}{HTML}{106B53}
+\definecolor{DimitriSoft}{HTML}{EAF5F1}
+\definecolor{Vincent}{HTML}{235391}
+\definecolor{VincentSoft}{HTML}{EDF3FA}
+\definecolor{Coral}{HTML}{C0392B}
+\definecolor{CoralSoft}{HTML}{FDEEEC}
+\definecolor{Amber}{HTML}{B9770E}
+\definecolor{AmberSoft}{HTML}{FEF7E8}
+\definecolor{Canvas}{HTML}{FFFFFF}
+\definecolor{Surface}{HTML}{F6F8F7}
+\definecolor{Hairline}{HTML}{E3E8E6}
+\definecolor{Ink}{HTML}{181D1B}
+\definecolor{Muted}{HTML}{66736E}
+\definecolor{TitleBg}{HTML}{0F1A17}
+
+\setbeamercolor{background canvas}{bg=Canvas}
+\setbeamercolor{normal text}{fg=Ink,bg=Canvas}
+\setbeamercolor{structure}{fg=Dimitri}
+\setbeamercolor{frametitle}{fg=Ink,bg=Canvas}
+\setbeamercolor{footline}{fg=Muted}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+
+\setbeamertemplate{navigation symbols}{}
+
+\newcommand{\speakername}{Dimitri}
+\newcommand{\speakercolor}{Dimitri}
+\newcommand{\speakersoft}{DimitriSoft}
+\newcommand{\setspeaker}[3]{%
+  \renewcommand{\speakername}{#1}%
+  \renewcommand{\speakercolor}{#2}%
+  \renewcommand{\speakersoft}{#3}%
+}
+
+\setbeamertemplate{frametitle}{%
+  \vspace*{3.5mm}%
+  \begin{tikzpicture}
+    \node[anchor=west,inner sep=0pt] {\usebeamerfont{frametitle}\color{Ink}\insertframetitle};
+    \node[anchor=east,fill=\speakersoft,text=\speakercolor,draw=\speakercolor!35,rounded corners=6pt,inner xsep=8pt,inner ysep=2.5pt,font=\scriptsize\bfseries] at (\linewidth,0) {\speakername};
+  \end{tikzpicture}\par
+  \vspace*{1.5mm}{\color{\speakercolor}\rule{14mm}{1.5pt}}{\color{Hairline}\rule{\dimexpr\linewidth-14mm\relax}{0.5pt}}\par\vspace*{1.5mm}%
+}
+
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hspace{8mm}%
+    \scriptsize\color{Muted}CS 566 \textbullet\ Chrysafis \& Zhou%
+    \hfill%
+    \foreach \i in {1,...,10}{%
+      \ifnum\i=\insertframenumber
+        {\color{\speakercolor}\rule{4mm}{1.5pt}}\hspace{1.5pt}%
+      \else
+        {\color{Hairline}\rule{2mm}{1pt}}\hspace{1.5pt}%
+      \fi
+    }%
+    \hspace{4mm}\scriptsize\color{Muted}\insertframenumber/10\hspace{8mm}}%
+  \vspace{2.5mm}%
+}
+
+\newcommand{\captext}[1]{{\fontsize{7.5}{9}\selectfont\color{Muted}#1\par}}
+\newcommand{\pill}[3]{%
+  \begin{tikzpicture}[baseline=(n.base)]
+    \node[fill=#1,text=#2,rounded corners=4pt,inner xsep=6pt,inner ysep=2.5pt,font=\footnotesize\bfseries] (n) {#3};
+  \end{tikzpicture}%
+}
+\newcommand{\metric}[4][Dimitri]{%
+  \begin{minipage}[t]{#2}
+    \raggedright
+    {\fontsize{16}{18}\selectfont\bfseries\color{#1}#3}\par\vspace{1.5pt}
+    {\fontsize{8}{10}\selectfont\color{Muted}#4}
+  \end{minipage}%
+}
+
+\begin{document}
+
+% ---------- 1. Title (Dimitri) ----------
+{
+\setbeamercolor{background canvas}{bg=TitleBg}
+\begin{frame}[plain]
+\vspace{18mm}
+{\color{Dimitri!70!white}\rule{18mm}{1.5pt}\par}\vspace{6mm}
+{\color{white}\fontsize{23}{27}\selectfont\bfseries Monocular Depth Estimation:\par}\vspace{1.5mm}
+{\color{white!82!TitleBg}\fontsize{19}{23}\selectfont Benchmarking and a Defocus-Informed Refinement\par}
+\vspace{10mm}
+{\color{white!90!TitleBg}\normalsize\bfseries Dimitri Chrysafis \quad\color{Muted}\textbullet\quad\color{white!90!TitleBg} Vincent Zhou\par}
+\vspace{2.5mm}
+{\color{white!55!TitleBg}\small COMPSCI 566 \textbullet\ Fall 2026\par}
+\end{frame}
+}
+
+% ---------- 2. Problem (Vincent) ----------
+\setspeaker{Vincent}{Vincent}{VincentSoft}
+\begin{frame}{One image cannot give meters}
+\begin{columns}[c]
+\column{0.50\linewidth}
+\begin{tikzpicture}[scale=0.88]
+  \fill[Ink] (0,0.8) circle (1.6pt) node[below=3pt,font=\scriptsize,color=Muted]{camera};
+  \draw[Hairline,thick] (1.2,0.1) -- (1.2,1.5) node[above,font=\scriptsize,color=Muted]{sensor};
+  \draw[Muted!70,dashed] (0,0.8) -- (6.2,1.72);
+  \draw[Muted!70,dashed] (0,0.8) -- (6.2,-0.12);
+  \draw[Vincent,ultra thick] (2.5,0.43) -- (2.5,1.17) node[above=2pt,font=\scriptsize\bfseries]{near, small};
+  \draw[Amber,ultra thick] (5.5,-0.02) -- (5.5,1.62) node[above=2pt,font=\scriptsize\bfseries]{far, large};
+  \draw[Coral,ultra thick] (1.2,0.62) -- (1.2,0.98);
+\end{tikzpicture}
+\par\vspace{5mm}
+{\small\bfseries\color{Ink}Same projection} {\small\color{Muted}$\Rightarrow$ relative inverse depth is only known up to scale and shift.}\par\vspace{3mm}
+{\small\bfseries\color{Vincent}Defocus is different:} {\small\color{Muted}calibrated focus settings tie blur to absolute depth where texture exists.}
+\column{0.46\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figs/blur_curve.pdf}\\[3pt]
+\captext{Each curve has one minimum: the sharpest depth.}
+\end{columns}
+\end{frame}
+
+% ---------- 3. Pipeline (Dimitri) ----------
+\setspeaker{Dimitri}{Dimitri}{DimitriSoft}
+\begin{frame}{Two branches, one guarded output}
+\vspace{4mm}
+\begin{center}
+\begin{tikzpicture}[font=\small,
+  node/.style={fill=Surface,draw=Hairline,rounded corners=4pt,minimum height=12mm,text width=26mm,align=center,inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]},draw=Muted,thick}]
+  \node[node] (rgb) at (0,0) {\bfseries Sharpest frame};
+  \node[node,fill=DimitriSoft,draw=Dimitri!30,text width=33mm] (net) at (3.7,0) {\bfseries\color{Dimitri}Depth Anything V2\\[-1pt]\scriptsize\color{Muted}relative depth $\hat d$};
+  \node[node] (stk) at (0,-2.3) {\bfseries Focal stack};
+  \node[node,fill=VincentSoft,draw=Vincent!30,text width=33mm] (dff) at (3.7,-2.3) {\bfseries\color{Vincent}Depth from focus\\[-1pt]\scriptsize\color{Muted}metric $z_F$, conf.\ $w$};
+  \node[node,fill=AmberSoft,draw=Amber!50,line width=1pt,text width=31mm,minimum height=16mm] (fit) at (7.6,-1.15) {\bfseries\color{Ink}Scale fit $(s,t)$\\[-1pt]\bfseries\color{Ink}+ smooth local $r$};
+  \node[node,fill=DimitriSoft,draw=Dimitri,line width=0.9pt,text width=24mm] (out) at (11.1,-1.15) {\bfseries\color{Dimitri}Metric depth\\[-1pt]\scriptsize $z = 1/q$};
+  \draw[arr] (rgb)--(net);
+  \draw[arr] (stk)--(dff);
+  \draw[arr] (net.east)--(fit.west|-net.east);
+  \draw[arr] (dff.east)--(fit.west|-dff.east);
+  \draw[arr,draw=Dimitri] (fit)--(out);
+  \draw[arr,draw=Coral,dashed,thick] (fit.south) to[out=-55,in=-125] node[below=2pt,pos=0.5,font=\footnotesize\bfseries,text=Coral]{degenerate fit: reject, keep $z_F$} (out.south);
+\end{tikzpicture}
+\end{center}
+\end{frame}
+
+% ---------- 4. NYU baseline (Vincent) ----------
+\setspeaker{Vincent}{Vincent}{VincentSoft}
+\begin{frame}{Learned baseline on 654 NYU test images}
+\begin{columns}[c]
+\column{0.55\linewidth}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llccc}
+\toprule
+Checkpoint & Alignment & AbsRel & RMSE & $\delta_1$ \\
+\midrule
+\rowcolor{CoralSoft} ViT-S & median scale & 0.494 & 2.349 & 0.393 \\
+ViT-S & least squares & 0.062 & 0.297 & 0.956 \\
+ViT-S & robust IRLS & 0.057 & 0.292 & 0.958 \\
+ViT-B & least squares & 0.057 & 0.283 & 0.959 \\
+\rowcolor{DimitriSoft} ViT-L & least squares & \textbf{0.055} & \textbf{0.277} & \textbf{0.961} \\
+\rowcolor{AmberSoft} Metric-Indoor-S & none (raw) & 0.218 & 0.651 & 0.670 \\
+Metric-Indoor-S & least squares & 0.077 & 0.353 & 0.936 \\
+\bottomrule
+\end{tabular}}\\[3pt]
+\captext{NYU-Depth v2 test split, 654 images, Eigen crop.}
+\column{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figs/nyu_models.pdf}\\[2pt]
+\captext{$\delta_1$ by checkpoint, full vs.\ Eigen crop.}
+\end{columns}
+\vspace{4mm}
+{\color{Hairline}\hrule height 0.5pt}\vspace{3mm}
+\metric[Coral]{0.31\linewidth}{0.494}{Median scale collapses: one scalar misses offset.}\hfill
+\metric[Amber]{0.31\linewidth}{0.218}{Metric checkpoint is biased on NYU without alignment.}\hfill
+\metric[Vincent]{0.31\linewidth}{ViT-Small}{Chosen for refinement: larger models add little.}
+\end{frame}
+
+% ---------- 5. DFF (Dimitri) ----------
+\setspeaker{Dimitri}{Dimitri}{DimitriSoft}
+\begin{frame}{Depth from focus on synthetic stacks}
+\vspace{1mm}
+\begin{center}
+\includegraphics[width=\linewidth]{figs/synth_dff_corridor.pdf}\\[2pt]
+\captext{Corridor: input slices, ground truth, focus estimate $z_F$, confidence $w$, and relative error.}
+\end{center}
+\vspace{3mm}
+{\color{Hairline}\hrule height 0.5pt}\vspace{3mm}
+\metric[Dimitri]{0.31\linewidth}{Modified Laplacian}{Parabolic fit around peak gives sub-frame $z_F$.}\hfill
+\metric[Vincent]{0.31\linewidth}{Peak shape $\to w$}{Textured walls/floor are confident; flat ceiling is not.}\hfill
+\metric[Amber]{0.31\linewidth}{Guided smoothing}{Fills some flat regions; blur mixes edges.}
+\end{frame}
+
+% ---------- 6. Scale fit + refinement (Vincent) ----------
+\setspeaker{Vincent}{Vincent}{VincentSoft}
+\begin{frame}{Scale fitting and regularized refinement}
+\vspace{3mm}
+\begin{center}
+\begin{tikzpicture}
+\node[fill=Surface,rounded corners=5pt,inner xsep=14pt,inner ysep=10pt,text width=\dimexpr\linewidth-30pt\relax,align=center] {%
+  $q(\mathbf{x}) = {\color{Dimitri}s\,\hat d(\mathbf{x}) + t} + {\color{Vincent}r(\mathbf{x})}, \qquad z(\mathbf{x}) = q(\mathbf{x})^{-1}$\\[6pt]
+  $\displaystyle \min_{s,t,r}\; \underbrace{\sum_{\mathbf{x}} {\color{Dimitri}w(\mathbf{x})}\,\rho\!\left(q(\mathbf{x}) - z_F(\mathbf{x})^{-1}\right)}_{\text{confidence-weighted Huber loss}} \;+\; \underbrace{\lambda\sum_{\mathbf{x}}\|\nabla r(\mathbf{x})\|^2 + \mu\sum_{\mathbf{x}} r(\mathbf{x})^2}_{\text{roughness \& size penalties on } r}, \qquad q \ge \epsilon > 0$%
+};
+\end{tikzpicture}
+\end{center}
+\vspace{4mm}
+{\color{Hairline}\hrule height 0.5pt}\vspace{3mm}
+\metric[Dimitri]{0.31\linewidth}{1. Global fit}{Fit $(s,t)$ to confident focus pixels with Huber loss.}\hfill
+\metric[Vincent]{0.31\linewidth}{2. Local $r$}{Low-$w$ pixels keep the learned shape.}\hfill
+\metric[Coral]{0.31\linewidth}{3. Rejection gate}{Nonpositive slope ($s\le 0$) or low coverage rejects.}
+\end{frame}
+
+% ---------- 7. Synthetic results (Dimitri) ----------
+\setspeaker{Dimitri}{Dimitri}{DimitriSoft}
+\begin{frame}{Held-out synthetic scenes}
+\begin{columns}[c]
+\column{0.55\linewidth}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccc}
+\toprule
+Method & AbsRel & RMSE & $\delta_1$ \\
+\midrule
+Constant depth & 0.451 & 2.310 & 0.179 \\
+DFF raw & 0.232 & 1.562 & \textbf{0.737} \\
+DFF + all-focus smoothing & 0.221 & 1.510 & 0.702 \\
+\rowcolor{AmberSoft} DA-V2 metric, unaligned & 0.449 & 2.471 & 0.166 \\
+DA-V2 aligned (oracle) & 0.271 & 1.524 & 0.548 \\
+DA-V2 + scale fit & 0.308 & 1.614 & 0.459 \\
+Refined (ours) & 0.259 & 1.483 & 0.575 \\
+\rowcolor{DimitriSoft} \textbf{Combined (ours)} & \textbf{0.206} & \textbf{1.284} & 0.704 \\
+\bottomrule
+\end{tabular}}\\[3pt]
+\captext{Mean over 4 held-out scenes. Oracle row is reference only.}
+\column{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figs/refine_corridor.pdf}\\[3pt]
+\captext{Corridor: refined depth (calibrated).}\vspace{4mm}
+{\footnotesize\color{Muted}Combined = refined + rejection fallback. Small margin over smoothed focus (0.206 vs.\ 0.221); raw DFF wins $\delta_1$.}
+\end{columns}
+\end{frame}
+
+% ---------- 8. Failure / Rejection (Vincent) ----------
+\setspeaker{Vincent}{Vincent}{VincentSoft}
+\begin{frame}{Failure case: why rejection matters}
+\vspace{1mm}
+\begin{center}
+\includegraphics[width=\linewidth]{figs/refine_slanted.pdf}\\[2pt]
+\captext{Slanted (calibrated = False): learned prediction anticorrelates with focus, so $s\le 0$ and the system returns $z_F$.}
+\end{center}
+\vspace{3mm}
+{\color{Hairline}\hrule height 0.5pt}\vspace{3mm}
+\metric[Coral]{0.31\linewidth}{0.297}{Degenerate affine fit when DA-V2 disagrees with focus.}\hfill
+\metric[Dimitri]{0.31\linewidth}{0.087}{Focus fallback returned when marked uncalibrated.}\hfill
+\metric[Amber]{0.31\linewidth}{Safety guard}{Does not guarantee a better merge; stops broken ones.}
+\end{frame}
+
+% ---------- 9. DDFF (Dimitri) ----------
+\setspeaker{Dimitri}{Dimitri}{DimitriSoft}
+\begin{frame}{Real stacks: DDFF 12-Scene (qualitative only)}
+\vspace{1mm}
+\begin{center}
+\includegraphics[height=29mm]{figs/ddff_refine_test_000.pdf}\hfill
+\includegraphics[height=29mm]{figs/ddff_refine_test_044.pdf}\hfill
+\includegraphics[height=29mm]{figs/ddff_refine_test_072.pdf}\\[2pt]
+\captext{Three DDFF test stacks: sharpest frame, focus estimate, confidence, and DA-V2 + refinement.}
+\end{center}
+\vspace{2mm}
+{\color{Hairline}\hrule height 0.5pt}\vspace{2.5mm}
+\metric[Vincent]{0.31\linewidth}{120 stacks}{No public test ground truth: qualitative sanity check only.}\hfill
+\metric[Amber]{0.31\linewidth}{Rebuilt focus}{Distances inferred from refocus geometry + slice order.}\hfill
+\metric[Dimitri]{0.31\linewidth}{110 / 120}{Calibration accepted after per-stack normalization.}
+\end{frame}
+
+% ---------- 10. Takeaway (Vincent) ----------
+\setspeaker{Vincent}{Vincent}{VincentSoft}
+\begin{frame}{Takeaway and limits}
+\vspace{2mm}
+\begin{minipage}{\linewidth}
+{\large\bfseries\color{Dimitri}1. Alignment matters}\par\vspace{1pt}
+{\small\color{Muted}Aligned DA-V2 is strong on NYU ($\delta_1$ 0.961), but metric checkpoints (0.218) and median scaling (0.494) are not safe defaults.}
+\end{minipage}
+\vspace{2.5mm}{\color{Hairline}\hrule height 0.5pt}\vspace{2.5mm}
+\begin{minipage}{\linewidth}
+{\large\bfseries\color{Vincent}2. Focus anchors metric scale}\par\vspace{1pt}
+{\small\color{Muted}Calibrated focus supplies scale where texture exists; confidence-weighted fitting + rejection reaches 0.206 held-out AbsRel.}
+\end{minipage}
+\vspace{2.5mm}{\color{Hairline}\hrule height 0.5pt}\vspace{2.5mm}
+\begin{minipage}{\linewidth}
+{\large\bfseries\color{Coral}3. Open limits}\par\vspace{1pt}
+{\small\color{Muted}Texture dependence, boundary mixing, missing real labels, and the synthetic-to-real gap.}
+\end{minipage}
+\vspace{4mm}
+\begin{center}
+{\footnotesize\ttfamily\color{Muted}github.com/DimitriChrysafis/cs566-project} \quad{\color{Hairline}|}\quad {\small\bfseries\color{Ink}Questions live}
+\end{center}
+\end{frame}
+
+\end{document}

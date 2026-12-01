@@ -1,0 +1,63 @@
+CS 566 FINAL VIDEO TELEPROMPTER
+Target 4:50-4:55. Hard limit 5:00.
+Bracketed lines are cues. Do not read them.
+
+[SLIDE 1 | Dimitri | 0:00-0:11]
+
+Hi, we are Dimitri and Vincent. Our project benchmarks Depth Anything V2 against classical depth from focus, then uses the focal stack to recover metric scale.
+
+[Advance to slide 2 at 0:11. Vincent starts.]
+
+[SLIDE 2 | Vincent | 0:11-0:46]
+
+One photograph does not determine meters. A small nearby object and a large distant one can project identically, so learned inverse depth is meaningful only up to scale and shift. Defocus is different. With calibrated focus settings, thin-lens geometry ties blur to absolute depth. Each curve has one minimum: the depth where that frame is sharpest. A focal stack gives metric evidence where texture makes blur measurable.
+
+[Advance to slide 3 at 0:46. Dimitri starts.]
+
+[SLIDE 3 | Dimitri | 0:46-1:15]
+
+The system has two branches. Depth Anything runs on the sharpest frame and gives relative inverse depth. Depth from focus runs on the stack and gives metric depth plus confidence. Our contribution is the center box: fit global scale and shift, then add a smooth local correction. If the fit degenerates, we reject it and keep the focus estimate.
+
+[Advance to slide 4 at 1:15. Vincent starts.]
+
+[SLIDE 4 | Vincent | 1:15-1:54]
+
+On 654 NYU test images, affine-aligned ViT-Large reaches AbsRel 0.055 and delta-one 0.961. The key comparison is alignment. Median scaling collapses to 0.494 because one scalar cannot correct the inverse-depth offset. The metric checkpoint outputs meters directly but is biased on NYU at 0.218. Scale is not cosmetic. We use ViT-Small for refinement because larger models add little accuracy.
+
+[Advance to slide 5 at 1:54. Dimitri starts.]
+
+[SLIDE 5 | Dimitri | 1:54-2:25]
+
+For depth from focus, we measure modified-Laplacian sharpness at every pixel in every frame. A parabola around the peak gives a sub-frame depth estimate, and the peak shape becomes confidence. In the corridor panels, textured walls and floor are confident and accurate, while the flat ceiling is not. All-focus guided smoothing fills some flat regions, but boundaries can still be wrong when blur mixes surfaces.
+
+[Advance to slide 6 at 2:25. Vincent starts.]
+
+[SLIDE 6 | Vincent | 2:25-2:59]
+
+Our refinement combines the signals in inverse depth. First we fit global scale and shift to confident focus pixels with a Huber loss. Then we solve a linearized local correction, penalizing spatial roughness and correction size. Low-confidence pixels keep the learned shape instead of being pulled toward weak focus measurements. If the fitted slope is nonpositive, or confident coverage is too low, calibration is rejected before the metric output is trusted.
+
+[Advance to slide 7 at 2:59. Dimitri starts.]
+
+[SLIDE 7 | Dimitri | 2:59-3:34]
+
+On the four held-out synthetic scenes, everything except the oracle row is scored without alignment. The oracle row is a reference, not a deployable result. The monocular metric checkpoint gets 0.449, smoothed focus 0.221, and oracle-aligned Depth Anything 0.271. The refined output alone is 0.259; with rejection fallback, combined reaches 0.206, the best mean error here. The margin is small though, and raw focus still wins delta-one.
+
+[Advance to slide 8 at 3:34. Vincent starts.]
+
+[SLIDE 8 | Vincent | 3:34-3:58]
+
+Slanted shows why rejection matters. The learned prediction anticorrelates with focus, so the affine slope goes nonpositive. The degenerate fit scores 0.297; the focus estimate scores 0.087. The system marks the scene uncalibrated and uses the focus depth instead. Rejection does not guarantee a better merge, but it prevents broken calibration.
+
+[Advance to slide 9 at 3:58. Dimitri starts.]
+
+[SLIDE 9 | Dimitri | 3:58-4:30]
+
+For real data we ran the DDFF test archive: 120 Lytro stacks, but no public test ground truth. Focus distances are missing, so we reconstruct them from the paper's refocus geometry and infer the slice order per stack. Confidence is much lower than in synthetic data. Calibration accepts 110 of the 120 stacks after per-stack normalization. Without labels, this is a qualitative sanity check, not quantitative evidence.
+
+[Advance to slide 10 at 4:30. Vincent starts.]
+
+[SLIDE 10 | Vincent | 4:30-4:55]
+
+The takeaway is that aligned Depth Anything is excellent on NYU, but metric checkpoints and naive scaling are not safe defaults. Calibrated focus supplies scale where texture exists, and confidence-weighted fitting makes it useful. Limits remain texture dependence, boundary mixing, missing real labels, and the synthetic-to-real gap. Thanks; we will take questions live.
+
+[End the recording immediately after the word live.]
