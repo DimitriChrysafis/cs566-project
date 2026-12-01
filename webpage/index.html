@@ -93,7 +93,7 @@
 <p>DDFF stacks arrive as refocused lightfield slices with no recorded focus distances. We reconstruct them from the refocus geometry in the paper: the slices correspond to disparities of 0.28 to 0.02 px on the Lytro Illum rig, which map to focus distances of 0.5 to 7 m through <i>z</i> = 0.14/disp. The archive does not say whether the slice order runs near-to-far or far-to-near, so on each sequence we compute the focus depth under both orders and keep the one that better correlates with the DA-V2 inverse-depth prediction (Spearman rank correlation on confident pixels).</p>
 
 <h3>Alignment variants</h3>
-<p>Table 1 aligns relative predictions to ground truth three ways: least-squares scale and shift on inverse depth, a single median scale ratio, and reweighted least squares (IRLS) with a Huber loss. The median variant fails badly (AbsRel 0.494 versus 0.062 for least squares): DA-V2 inverse depth needs both terms of the affine fit, so a scale-only correction lands on the wrong depth range even where the ordering is right. IRLS is slightly better than plain least squares (0.058 versus 0.062). The scale fit in our pipeline uses the same IRLS on confident focus pixels, with a final pass that refits after dropping the 10% largest residuals to discard confident-but-wrong focus returns at depth boundaries.</p>
+<p>Table 1 aligns relative predictions to ground truth three ways: least-squares scale and shift on inverse depth, a single median scale ratio, and reweighted least squares (IRLS) with a Huber loss. The median variant fails badly (AbsRel 0.494 versus 0.062 for least squares): DA-V2 inverse depth needs both terms of the affine fit, so a scale-only correction lands on the wrong depth range even where the ordering is right. IRLS is slightly better than plain least squares (0.057 versus 0.062). The scale fit in our pipeline uses the same IRLS on confident focus pixels, with a final pass that refits after dropping the 10% largest residuals to discard confident-but-wrong focus returns at depth boundaries.</p>
 
 <figure>
 <img src="assets/synth_dff_corridor.png" alt="Depth from focus stages on the synthetic corridor">
@@ -231,7 +231,7 @@
 <img src="assets/ddff_000.png" alt="DDFF test stack 000 pipeline output">
 <img src="assets/ddff_044.png" alt="DDFF test stack 044 pipeline output">
 <img src="assets/ddff_072.png" alt="DDFF test stack 072 pipeline output">
-<figcaption>Fig. 9. Three more DDFF test stacks (000, 044, 072): sharpest frame, focus estimate, confidence, refined depth. Stack 000 is a flat painted wall: confidence is near zero almost everywhere, so the refined output is essentially the learned prior.</figcaption>
+<figcaption>Fig. 9. Three more DDFF test stacks (000, 044, 072): sharpest frame, focus estimate, confidence, refined depth. Across smooth locker panels (000) and untextured surfaces, confidence stays low, so the refinement leans on the learned prior.</figcaption>
 </figure>
 
 <p>One note on the DDFF results: the public test archive contains focal stacks but no registered depth (the official ground truth was withheld for the benchmark server), and the per-frame focus distances are not recorded, so we reconstruct them from the refocus geometry in the paper. As a check on the assumed slice order we rank-correlate each stack's focus estimate with the learned prior in both directions: 15 of the 120 stacks fit better reversed, and with per-stack confidence normalization calibration is accepted on 110 of 120 (<a href="assets/data/ddff_refine.csv">per-stack rows</a>). Quantitative numbers on real stacks are therefore not meaningful; the qualitative panels above still exercise the full pipeline on camera-captured data. Quantitative evaluation of the refinement uses the rendered scenes, where the true depth and focus distances are known exactly.</p>
@@ -273,10 +273,14 @@
 <li>Presentation slides: <a href="assets/presentation.pdf">presentation.pdf</a>.</li>
 <li>Final presentation video: <a href="assets/final_presentation.mp4">final_presentation.mp4</a> (4:21).</li>
 </ul>
+<figure>
+<video controls preload="metadata" src="assets/final_presentation.mp4"></video>
+<figcaption>Recorded project presentation video (4:21).</figcaption>
+</figure>
 
 <h2>Code</h2>
 <p>Source available on GitHub: <a href="https://github.com/DimitriChrysafis/cs566-project">github.com/DimitriChrysafis/cs566-project</a>. The repository contains the benchmark library under code/depthbench (data loaders, synthetic stack renderer, depth-from-focus, DA-V2 wrapper, scale fitting, metrics) and runnable experiment scripts under code/experiments.</p>
-<p>Download: <a href="https://github.com/DimitriChrysafis/cs566-project/archive/refs/heads/main.zip">source archive (.zip)</a>.</p>
+<p>Download (<a href="https://github.com/DimitriChrysafis/cs566-project/releases/tag/v1.0">v1.0 release</a>): <a href="https://github.com/DimitriChrysafis/cs566-project/releases/download/v1.0/cs566-v1.0-code.zip">code archive (.zip)</a>, <a href="https://github.com/DimitriChrysafis/cs566-project/releases/download/v1.0/cs566-v1.0-results.zip">results CSVs (.zip)</a>, or <a href="https://github.com/DimitriChrysafis/cs566-project/archive/refs/heads/main.zip">full branch archive (.zip)</a>.</p>
 <p>To reproduce the synthetic results:</p>
 <pre>pip install -r code/requirements.txt
 python code/experiments/fetch_data.py    # downloads the datasets into data/
